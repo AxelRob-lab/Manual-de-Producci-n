@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard de Proyectos</title>
+    <link rel="stylesheet" href="dashboard-styles.css">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar Menu -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <span class="logo-icon">🏗️</span>
+                    <span class="logo-text">ProManager</span>
+                </div>
+                <button class="menu-toggle" id="menuToggle">☰</button>
+            </div>
+
+            <nav class="sidebar-menu">
+                <ul>
+                    <li>
+                        <a href="#" class="menu-item active" data-page="proyectos">
+                            <span class="icon">📋</span>
+                            <span class="text">Todos los Proyectos</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="menu-item" data-page="estadisticas">
+                            <span class="icon">📊</span>
+                            <span class="text">Estadísticas</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="menu-item" data-page="crear">
+                            <span class="icon">➕</span>
+                            <span class="text">Crear Proyecto</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="menu-item" data-page="filtros">
+                            <span class="icon">🔍</span>
+                            <span class="text">Buscar y Filtrar</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="menu-item" data-page="exportar">
+                            <span class="icon">📥</span>
+                            <span class="text">Exportar Datos</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button class="btn-logout" id="btnLimpiar">🗑️ Limpiar Todo</button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Bar -->
+            <div class="top-bar">
+                <h1 id="pageTitle">Todos los Proyectos</h1>
+
+            </div>
+
+            <!-- Content Area -->
+            <div class="content-area">
+                <!-- Página: Todos los Proyectos -->
+                <section id="page-proyectos" class="page-content active">
+                    <div class="page-header">
+                        <h2>Consulta de Proyectos Guardados</h2>
+                        <p>Total de proyectos: <span id="projectCount">0</span></p>
+                    </div>
+
+                    <div id="projectsContainer" class="projects-grid">
+                        <div class="empty-state">
+                            <p>📭 No hay proyectos guardados aún</p>
+                            <a href="#" class="menu-item" data-page="crear">Crear el primer proyecto</a>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Página: Estadísticas -->
+                <section id="page-estadisticas" class="page-content">
+                    <div class="page-header">
+                        <h2>Estadísticas de Proyectos</h2>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon">📈</div>
+                            <div class="stat-info">
+                                <p class="stat-label">Total de Proyectos</p>
+                                <p class="stat-value" id="statTotalProjects">0</p>
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon">📏</div>
+                            <div class="stat-info">
+                                <p class="stat-label">Volumen Promedio</p>
+                                <p class="stat-value" id="statAvgVolume">0</p>
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon">🏢</div>
+                            <div class="stat-info">
+                                <p class="stat-label">Clientes Únicos</p>
+                                <p class="stat-value" id="statUniqueClients">0</p>
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon">📦</div>
+                            <div class="stat-info">
+                                <p class="stat-label">Volumen Total</p>
+                                <p class="stat-value" id="statTotalVolume">0</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="chart-container">
+                        <h3>Dimensiones Promedio (cm)</h3>
+                        <div class="dimensions-chart">
+                            <div class="chart-bar">
+                                <label>Frente (Ancho)</label>
+                                <div class="bar-value" id="chartWidth">
+                                    <span class="value">0</span>
+                                </div>
+                            </div>
+                            <div class="chart-bar">
+                                <label>Fondo (Profundidad)</label>
+                                <div class="bar-value" id="chartDepth">
+                                    <span class="value">0</span>
+                                </div>
+                            </div>
+                            <div class="chart-bar">
+                                <label>Altura</label>
+                                <div class="bar-value" id="chartHeight">
+                                    <span class="value">0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="clients-list">
+                        <h3>Clientes</h3>
+                        <div id="clientsList" class="clients-grid">
+                            <p class="empty">No hay clientes registrados</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Página: Crear Proyecto -->
+                <section id="page-crear" class="page-content">
+                    <div class="page-header">
+                        <h2>Crear Nuevo Proyecto</h2>
+                    </div>
+                    <!-- Formulario incrustado (sustituye al antiguo index.html) -->
+                    <div class="project-form-embedded">
+                        <form id="projectForm" class="project-form">
+                            <!-- Sección: Información Básica -->
+                            <section class="form-section">
+                                <h2 class="section-title">Información Básica del Proyecto</h2>
+                            
+                                <div class="form-group">
+                                    <label for="projectName">Nombre del Proyecto *</label>
+                                    <input 
+                                        type="text" 
+                                        id="projectName" 
+                                        name="projectName" 
+                                        placeholder="Ej: Diseño Oficina Ejecutiva" 
+                                        required
+                                    >
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="clientName">Nombre del Cliente *</label>
+                                    <input 
+                                        type="text" 
+                                        id="clientName" 
+                                        name="clientName" 
+                                        placeholder="Ej: Empresa XYZ S.A." 
+                                        required
+                                    >
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="projectDescription">Descripción Breve</label>
+                                    <textarea 
+                                        id="projectDescription" 
+                                        name="projectDescription" 
+                                        placeholder="Breve descripción del proyecto..."
+                                        rows="3"
+                                    ></textarea>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="viewType">Tipo de Vista</label>
+                                    <select id="viewType" name="viewType">
+                                        <option value="elevation">Elevación (Frente / Elevación)</option>
+                                        <option value="plan">Planta (Vista superior)</option>
+                                    </select>
+                                </div>
+                            </section>
+
+                            <!-- Sección: Render del Diseño -->
+                            <section class="form-section">
+                                <h2 class="section-title">Archivo de Render</h2>
+                            
+                                <div class="form-group">
+                                    <label for="renderFile">Subir Render (Imagen o PDF) *</label>
+                                    <div class="file-upload-wrapper">
+                                        <input 
+                                            type="file" 
+                                            id="renderFile" 
+                                            name="renderFile" 
+                                            accept="image/*,.pdf" 
+                                            required
+                                        >
+                                        <label for="renderFile" class="file-upload-label">
+                                            <div class="upload-icon">📁</div>
+                                            <p>Haga clic para seleccionar o arrastre un archivo aquí</p>
+                                            <span class="file-types">(JPG, PNG, PDF - Máx 10MB)</span>
+                                        </label>
+                                        <div id="filePreview" class="file-preview hidden"></div>
+                                        <div id="fileName" class="file-name"></div>
+                                    </div>
+                                </div>
+                            </section>
+
+                            <!-- Sección: Dimensiones -->
+                            <section class="form-section">
+                                <h2 class="section-title">Dimensiones Generales (en centímetros)</h2>
+                            
+                                <div class="dimensions-grid">
+                                    <div class="form-group">
+                                        <label for="width">Frente (Ancho) *</label>
+                                        <div class="input-with-unit">
+                                            <input 
+                                                type="number" 
+                                                id="width" 
+                                                name="width" 
+                                                placeholder="0" 
+                                                min="0" 
+                                                step="0.01"
+                                                required
+                                            >
+                                            <span class="unit">cm</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="depth">Fondo (Profundidad) *</label>
+                                        <div class="input-with-unit">
+                                            <input 
+                                                type="number" 
+                                                id="depth" 
+                                                name="depth" 
+                                                placeholder="0" 
+                                                min="0" 
+                                                step="0.01"
+                                                required
+                                            >
+                                            <span class="unit">cm</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="height">Altura *</label>
+                                        <div class="input-with-unit">
+                                            <input 
+                                                type="number" 
+                                                id="height" 
+                                                name="height" 
+                                                placeholder="0" 
+                                                min="0" 
+                                                step="0.01"
+                                                required
+                                            >
+                                            <span class="unit">cm</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="dimensions-info">
+                                    <p>Volumen aproximado: <span id="volumeDisplay">0</span> cm³</p>
+                                </div>
+                            </section>
+
+                            <!-- Sección: Especificaciones Detalladas -->
+                            <section class="form-section">
+                                <h2 class="section-title">Especificaciones Detalladas</h2>
+                            
+                                <div class="form-group">
+                                    <label for="specifications">Especificaciones (Materiales, Acabados, Iluminación, etc.) *</label>
+                                    <textarea 
+                                        id="specifications" 
+                                        name="specifications" 
+                                        placeholder="Incluya detalles sobre:&#10;- Materiales preferidos&#10;- Tipo de acabados (mate, brillante, texturado, etc.)&#10;- Tipo de iluminación (LED, fluorescente, natural, etc.)&#10;- Paleta de colores&#10;- Consideraciones especiales&#10;- Cualquier otro detalle importante" 
+                                        rows="8"
+                                        required
+                                    ></textarea>
+                                </div>
+
+                                <div class="char-count">
+                                    <span id="charCount">0</span> / 5000 caracteres
+                                </div>
+                            </section>
+
+                            <!-- Sección: Resumen Visual -->
+                            <section class="form-section summary-section">
+                                <h2 class="section-title">Resumen del Proyecto</h2>
+                                <div id="summaryContent" class="summary-content">
+                                    <p class="summary-placeholder">Se mostrará un resumen cuando complete el formulario...</p>
+                                </div>
+                            </section>
+
+                            <!-- Botones de Acción -->
+                            <div class="form-actions">
+                                <button type="reset" class="btn btn-secondary">Limpiar Formulario</button>
+                                <button type="submit" class="btn btn-primary">Guardar Proyecto</button>
+                                <a href="index.html" class="btn btn-primary" style="text-decoration: none; display: inline-block; text-align: center;">📊 Ver Dashboard</a>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- Página: Buscar y Filtrar -->
+                <section id="page-filtros" class="page-content">
+                    <div class="page-header">
+                        <h2>Buscar y Filtrar Proyectos</h2>
+                    </div>
+
+                    <div class="filters-container">
+                        <div class="filter-group">
+                            <label>Buscar por Nombre de Proyecto:</label>
+                            <input type="text" id="filterName" placeholder="Nombre del proyecto...">
+                        </div>
+
+                        <div class="filter-group">
+                            <label>Buscar por Cliente:</label>
+                            <input type="text" id="filterClient" placeholder="Nombre del cliente...">
+                        </div>
+
+                        <div class="filter-group">
+                            <label>Volumen Mínimo (cm³):</label>
+                            <input type="number" id="filterMinVolume" placeholder="0" min="0">
+                        </div>
+
+                        <div class="filter-group">
+                            <label>Volumen Máximo (cm³):</label>
+                            <input type="number" id="filterMaxVolume" placeholder="100000" min="0">
+                        </div>
+
+                        <div class="filter-actions">
+                            <button class="btn btn-primary" id="btnApplyFilter">🔍 Aplicar Filtros</button>
+                            <button class="btn btn-secondary" id="btnClearFilter">🔄 Limpiar Filtros</button>
+                        </div>
+                    </div>
+
+                    <div id="filteredResults" class="projects-grid" style="margin-top: 30px;">
+                        <!-- Los resultados se cargarán aquí -->
+                    </div>
+                </section>
+
+                <!-- Página: Exportar -->
+                <section id="page-exportar" class="page-content">
+                    <div class="page-header">
+                        <h2>Exportar Datos</h2>
+                    </div>
+
+                    <div class="export-options">
+                        <div class="export-card">
+                            <div class="export-icon">📄</div>
+                            <h3>Exportar a JSON</h3>
+                            <p>Descargue todos los proyectos en formato JSON</p>
+                            <button class="btn btn-primary" id="btnExportJSON">Descargar JSON</button>
+                        </div>
+
+                        <div class="export-card">
+                            <div class="export-icon">📊</div>
+                            <h3>Exportar a CSV</h3>
+                            <p>Descargue un reporte en formato CSV para Excel</p>
+                            <button class="btn btn-primary" id="btnExportCSV">Descargar CSV</button>
+                        </div>
+
+                        <div class="export-card">
+                            <div class="export-icon">🗂️</div>
+                            <h3>Generar Reporte</h3>
+                            <p>Genere un reporte HTML completo con todas las especificaciones</p>
+                            <button class="btn btn-primary" id="btnExportHTML">Generar Reporte</button>
+                        </div>
+                    </div>
+
+                    <div class="export-preview">
+                        <h3>Vista Previa de Datos</h3>
+                        <div id="exportPreview" class="preview-content">
+                            <p>Seleccione un formato para ver la vista previa</p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal para ver detalles del proyecto -->
+    <div id="projectModal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" id="modalClose">✕</button>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <script src="dashboard-script.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
